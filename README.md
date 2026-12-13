@@ -1,20 +1,22 @@
 # 🎯 Policy Gradients from Scratch: REINFORCE → Baselines → GAE → PPO
 
+| CartPole: balances for the full episode | LunarLander: lands between the flags | InvertedPendulum: holds for 1000 steps |
+|---|---|---|
+| ![](results/media/CartPole-v0_cartpole_rtg_na.gif) | ![](results/media/LunarLander-v2_lunar_lambda0.99.gif) | ![](results/media/InvertedPendulum-v4_pendulum_b1000_lr0.02.gif) |
+| reward-to-go + normalised advantages | learned baseline + GAE (λ = 0.99) | small batch, reward-to-go, normalisation, lr 0.02 |
+
 A from-scratch implementation of the policy-gradient family in PyTorch, built up one idea at a time and tested on four control tasks: CartPole, LunarLander, InvertedPendulum and HalfCheetah. Every step (reward-to-go, advantage normalisation, a learned value baseline, generalized advantage estimation and finally PPO clipping) is a flag on the same code, so each idea can be switched on and measured on its own.
 
-On HalfCheetah, with the same 500K environment steps, the return goes from **312** (REINFORCE + baseline) to **627** (+ GAE) to **1014** (PPO).
+On HalfCheetah, with the same 500K environment steps, the return goes from **312** (REINFORCE + baseline) to **627** (+ GAE) to **1014** (PPO), though every variant learned to flip onto its back and scoot rather than run ([section 5](#5-halfcheetah-vanilla-pg-vs-ppo)).
 
 ## Results
+
+Each GIF is one evaluation episode of the final policy (actions sampled, as during training); long episodes are sped up to fit. Before training, the policies fail almost immediately, and HalfCheetah just twitches in place:
 
 | | CartPole | LunarLander | InvertedPendulum | HalfCheetah |
 |---|---|---|---|---|
 | **Random policy** | ![](results/media/CartPole-v0_random.gif) | ![](results/media/LunarLander-v2_random.gif) | ![](results/media/InvertedPendulum-v4_random.gif) | ![](results/media/HalfCheetah-v4_random.gif) |
-| **Trained policy** | ![](results/media/CartPole-v0_cartpole_rtg_na.gif) | ![](results/media/LunarLander-v2_lunar_lambda0.99.gif) | ![](results/media/InvertedPendulum-v4_pendulum_b1000_lr0.02.gif) | ![](results/media/HalfCheetah-v4_cheetah_ppo.gif) |
-| Trained with | reward-to-go + normalised advantages | baseline + GAE (λ = 0.99) | small batch, reward-to-go, normalisation, lr 0.02 | PPO (baseline + GAE 0.97) |
-
-Each GIF is one evaluation episode of the final policy (actions sampled, as during training). Long episodes are sped up to fit; HalfCheetah shows the first 500 of 1000 steps because a fast cheetah runs past the edge of the rendered floor.
-
-Note the HalfCheetah: every variant, PPO included, learned to **flip onto its back and scoot forward**. It is a well-known local optimum for on-policy methods on this task. The return is real, but the gait is not running. See [the last experiment](#5-halfcheetah-vanilla-pg-vs-ppo).
+| return | 18 (pole falls) | −190 (crashes) | 5 (pole falls) | −287 (twitches in place) |
 
 ### 1. CartPole: what each variance-reduction trick buys
 
@@ -96,6 +98,8 @@ Note the HalfCheetah: every variant, PPO included, learned to **flip onto its ba
 | PG + baseline | PG + GAE | PPO |
 |---|---|---|
 | ![](results/media/HalfCheetah-v4_cheetah_baseline.gif) | ![](results/media/HalfCheetah-v4_cheetah_gae.gif) | ![](results/media/HalfCheetah-v4_cheetah_ppo.gif) |
+
+The cheetah GIFs show the first 500 of 1000 steps: a fast cheetah runs past the edge of the rendered floor after that.
 
 - **GAE + normalisation doubles the return** on the same budget, even though HalfCheetah's reward is dense.
 - **Run 3× longer, vanilla PG climbs to ~1000 and then collapses** to −450 in its last ~150K steps: one unconstrained step too far.
