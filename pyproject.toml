@@ -1,0 +1,33 @@
+[project]
+name = "policy-gradients"
+version = "0.1.0"
+description = "Policy gradients from scratch: REINFORCE, reward-to-go, learned baselines, GAE and PPO on CartPole, LunarLander, InvertedPendulum and HalfCheetah"
+readme = "README.md"
+requires-python = ">=3.10,<3.11"  # gym 0.25 + mujoco 2.2 wheels
+dependencies = [
+    "gym[classic_control,mujoco,box2d]==0.25.2",
+    "matplotlib>=3.10.8",
+    "ml-collections>=1.1.0",
+    "numpy<2.0.0",
+    "opencv-python<4.12.0.88",
+    "pillow>=11.0",
+    "torch>=2.9.1",
+    "tqdm>=4.67.1",
+    "wandb[media]>=0.23.1",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.uv]
+# gym 0.25.2 pins mujoco==2.2.0, which is no longer on PyPI; 2.2.2 is the nearest patch release
+override-dependencies = ["mujoco==2.2.2"]
+# old gym / mujoco only ship wheels for these platforms
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'", "sys_platform == 'darwin'"]
